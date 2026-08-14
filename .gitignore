@@ -1,0 +1,35 @@
+# Participant data is not distributed. Gaze traces can carry information about identity
+# and individual characteristics, and consent covered analysis only, not publication.
+headset_data/
+*.csv
+dataset/
+
+# Derived caches, regenerable from split_render_sim.py
+*.npz
+
+# Experiment logs (kept locally; contain per-fold results, no participant data)
+*.log
+
+# Third-party: DGaze is a prerequisite, not vendored here. See README.
+DGaze-master/
+DGaze/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# LaTeX build output
+*.aux
+*.bbl
+*.blg
+*.lof
+*.lot
+*.out
+*.toc
+*.synctex.gz
+
+# macOS
+.DS_Store
