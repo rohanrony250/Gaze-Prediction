@@ -34,7 +34,24 @@ at your own clone before running them.
 |---|---|
 | `dgaze_eval/` | Training, ablations, split-render simulator, and their tests |
 | `reporting/` | Generates every table and figure from experiment logs |
-| `unity/` | Headset-side C# components |
+| `unity/` | Headset-side C# components (see below) |
+
+### Headset components
+
+Written against Unity 6.3 with URP and the VIVE OpenXR plugin. Dropped into an
+`Assets/Scripts/` folder; `BuildAnimalLocomotionControllers.cs` belongs in `Assets/Editor/`.
+
+| Script | Role |
+|---|---|
+| `GazeDataLogger.cs` | 100 Hz logger, 32 synchronised channels of gaze, head pose, head velocity and nearby-object geometry |
+| `TrackObjects.cs` | Maintains the three nearest dynamic objects in view and projects them to angular coordinates |
+| `SaliencyCapture.cs` | Frame capture for the offline saliency stage |
+| `EyeTrackerProbe.cs` | Standalone eye-tracker verification before anything was built on top of it |
+| `AnimalIndicators.cs` | The in-world light-beam observation objective |
+| `AnimalWander.cs`, `BirdFlight.cs` | NavMesh wandering for ground animals; waypoint flight for birds |
+| `AnimalLocomotionAnimator.cs`, `BuildAnimalLocomotionControllers.cs` | Per-species animator controllers driven by a single speed parameter |
+| `RunModifier.cs` | Held-button faster movement, part of the comfort configuration |
+| `FpsDisplay.cs` | On-device frame-rate readout |
 
 ## Main entry points
 

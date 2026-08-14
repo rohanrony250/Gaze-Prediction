@@ -17,6 +17,10 @@ public class TrackObjects : MonoBehaviour
     public Camera eyeCamera;
     // the number of dynamic objects to track
     public int objectNumber = 3;
+    [Tooltip("Use the renderer's bounds center (visible mesh center) instead of the GameObject's pivot. Required when imported FBX pivots sit at the feet/ground.")]
+    public bool useRendererBoundsCenter = true;
+    [Tooltip("Skip the raycast occlusion check. Enable when tracked objects don't have colliders.")]
+    public bool ignoreOcclusion = true;
     // save all the dynamic objects in this list
     List<Transform> dynamicObjects = new List<Transform>();
     // save the tracked dynamic objects
@@ -60,10 +64,16 @@ public class TrackObjects : MonoBehaviour
         {
             ObjectInfo info = new ObjectInfo();
             info.objectName = dynamicObject.name;
-            Vector3 position = eyeCamera.WorldToScreenPoint(dynamicObject.position);
+            Vector3 worldPos = dynamicObject.position;
+            if (useRendererBoundsCenter)
+            {
+                Renderer rend = dynamicObject.GetComponentInChildren<Renderer>();
+                if (rend != null) worldPos = rend.bounds.center;
+            }
+            Vector3 position = eyeCamera.WorldToScreenPoint(worldPos);
             info.position = position;
             // distance between eye and the object
-            info.distance = Mathf.Sign(position.z) * (dynamicObject.position - eyeCamera.transform.position).magnitude;            
+            info.distance = Mathf.Sign(position.z) * (worldPos - eyeCamera.transform.position).magnitude;
             dynamicObjectsInfos.Add(info);
         }
         // record a given number of nearest objects in the camera's field of view
@@ -73,13 +83,13 @@ public class TrackObjects : MonoBehaviour
             if (trackedObjectNumber >= objectNumber)
                 break;
 
-            if (info.position.x >= 0 && info.position.x <= eyeCamera.pixelWidth && info.position.y >= 0 && info.position.y <= eyeCamera.pixelHeight 
+            if (info.position.x >= 0 && info.position.x <= eyeCamera.pixelWidth && info.position.y >= 0 && info.position.y <= eyeCamera.pixelHeight
                 && info.position.z >= eyeCamera.nearClipPlane && info.position.z <= eyeCamera.farClipPlane)
             {
                 Ray ray = eyeCamera.ScreenPointToRay(info.position);
-                RaycastHit hitInfo;
-                bool rcHit = Physics.Raycast(ray, out hitInfo, info.distance);
-                // If there is no collider between eye camera and the object
+                RaycastHit hitInfo = default;
+                bool rcHit = !ignoreOcclusion && Physics.Raycast(ray, out hitInfo, info.distance);
+                // If occlusion is ignored, or there is no collider between eye camera and the object
                 if (!rcHit)
                 {
                     //Debug.Log("no collider");
@@ -141,6 +151,11 @@ public class TrackObjects : MonoBehaviour
         }
         trackedObjectsString = infos;
         //Debug.Log("trackedObjectsString: " + trackedObjectsString);
+    }
+
+    public List<ObjectInfo> GetTrackedObjects()
+    {
+        return trackedObjects;
     }
 
     struct Coordinate
